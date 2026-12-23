@@ -47,7 +47,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          SECURITY_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}/SECURITY.md
+          SECURITY_URL: ${{ github.server_url }}/${{ github.repository }}/blob/${{ github.ref_name }}/SECURITY.md
         run: |
           set -euo pipefail
           title='Audit 定期実行の失敗'
@@ -59,7 +59,7 @@ jobs:
             "対応方針: $SECURITY_URL" \
             '' \
             'npm ci 失敗など脆弱性以外の原因もあり得るのでログを確認してください。')
-          issue_number=$(gh issue list --state open --search "in:title \"$title\"" \
+          issue_number=$(gh issue list --state open --author "app/github-actions" --search "in:title \"$title\"" \
             --limit 100 --json number,title \
             --jq '[.[] | select(.title == "Audit 定期実行の失敗")] | .[0].number // empty')
           if [ -n "$issue_number" ]; then
